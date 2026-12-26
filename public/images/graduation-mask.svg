@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 1030"><filter id="soft"><feGaussianBlur stdDeviation="4"/></filter><path filter="url(#soft)" fill="white" d="M168 350 Q184 255 277 327 L276 383 Q293 387 269 415 L260 454 L281 470 L358 504 Q439 575 392 817 L400 1030 H111 L125 881 Q87 911 99 840 L67 776 Q87 595 144 517 L202 469 L199 458 Q176 439 172 391 Z"/></svg>

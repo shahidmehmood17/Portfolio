@@ -1,0 +1,16 @@
+export default function Arrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="0.95em"
+      height="0.95em"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      style={{ display: "inline-block", verticalAlign: "-0.08em" }}
+    >
+      <path d="M3 17 17 3M4 3h13v13" />
+    </svg>
+  );
+}
