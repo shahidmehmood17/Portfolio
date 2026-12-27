@@ -9,3 +9,5 @@ The supplied blue-background portrait is stored as shahid-about.webp. The three 
 The hero layers two imagegen edits over the original portrait. shahid-crown.webp lowers the hair slightly and shahid-swipe.webp supplies the robotic reveal. Both are aligned to the original 1122 × 1402 frame.
 
 School and graduation portraits use the supplied transparent PNGs with a CSS bottom fade. The project gallery uses the supplied SkyRoute, SecureBank and Porsche captures. The original SkyRoute illustration is retained separately.
+
+The About portrait uses the full-resolution shahid-about.png. The presentation reel in components/Showcase.tsx uses WebP exports under public/slides. These are previews, with two slides for Inheritance and five each for the other seven decks. The original PowerPoint files remain outside the site.

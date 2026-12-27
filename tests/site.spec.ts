@@ -109,20 +109,13 @@ for (const [width, height] of [
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(() => opacity("::before")).toBe("0");
     }
-    await page.locator("nav button").click();
-    await page.keyboard.press("Escape");
-    await expect(page.locator("nav button")).toBeFocused();
-    await page.locator("nav button").click();
-    await page
-      .getByRole("link", { name: /02About|02 About/i })
-      .or(page.locator("#items a").nth(1))
-      .first()
-      .click();
+    await expect(page.locator("nav a")).toHaveText(["Home", "Work", "About"]);
+    await page.locator(".explore").click();
     await expect(page.locator("#about")).toBeInViewport({ ratio: 0.35 });
     await page.waitForTimeout(1100);
     await expect(page.locator(".portrait img")).toHaveAttribute(
       "src",
-      /shahid/,
+      /shahid-about\.png/,
     );
     await page.screenshot({ path: "checks/about" + width + ".jpg" });
     const quote = page.locator(".manifesto");
@@ -149,28 +142,20 @@ for (const [width, height] of [
       "0px",
     );
     await page.screenshot({ path: "checks/finale" + width + ".jpg" });
-    await page.locator("nav button").click();
-    await page.locator("#items a").nth(2).click();
-    await expect(page.locator("article").first()).toBeInViewport({
-      ratio: 0.8,
-    });
-    await page.waitForTimeout(1100);
-    await page.screenshot({ path: "checks/work" + width + ".jpg" });
-    await expect(page.locator("article a")).toHaveCount(7);
-    const rows = page.locator(".selected .workRow");
-    const positions = () =>
-      rows.evaluateAll((elements) => elements.map((el) => el.scrollLeft));
-    const [a, b] = await positions();
-    await page.evaluate(() => scrollBy(0, innerHeight * 0.32));
-    await expect
-      .poll(async () => {
-        const [x, y] = await positions();
-        return x > a && y < b;
-      })
-      .toBeTruthy();
     await page.locator("#work").evaluate((el) => el.scrollIntoView());
-    await page.waitForTimeout(850);
-    await page.locator('article a[href="/work/skyroute"]').click();
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: "checks/work" + width + ".jpg" });
+    await expect(
+      page.locator(".gallery .deckSet[aria-hidden=false] article"),
+    ).toHaveCount(7);
+    const tracks = page.locator(".gallery .deckTrack");
+    await expect(tracks.first()).toHaveCSS("animation-direction", "normal");
+    await expect(tracks.last()).toHaveCSS("animation-direction", "reverse");
+    await page.getByLabel("Pause projects").click();
+    const link = page.locator('article a[href="/work/skyroute"]').first();
+    await link.focus();
+    await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/work\/skyroute/);
     await expect(page.locator("h1")).toHaveText("SKYROUTE");
     const settle = () =>
@@ -202,7 +187,7 @@ for (const [width, height] of [
       .evaluate((el) =>
         window.scrollTo(
           0,
-          el.getBoundingClientRect().top + scrollY + innerHeight * 2.28,
+          el.getBoundingClientRect().top + scrollY + innerHeight * 3.85,
         ),
       );
     await expect(page.locator(".cogito span").last()).toHaveCSS("opacity", "1");
@@ -210,7 +195,9 @@ for (const [width, height] of [
     await page.locator("summary").first().click();
     await expect(page.locator("details p").first()).toBeVisible();
     await page.locator("#book").scrollIntoViewIfNeeded();
-    await expect(page.locator("#book .live canvas")).toBeVisible();
+    if (width > 700)
+      await expect(page.locator("#book .live canvas")).toBeVisible();
+    else await expect(page.locator("#book canvas")).toHaveCount(0);
     await page.waitForTimeout(650);
     await page.screenshot({ path: "checks/book" + width + ".jpg" });
     await page.locator("#book a").click();
@@ -238,7 +225,9 @@ test("Reduced motion and direct access", async ({ page }) => {
       new RegExp(name + "\\.png"),
     );
   await page.goto("/projects");
-  await expect(page.locator(".archive article")).toHaveCount(7);
+  await expect(
+    page.locator(".archive .deckSet[aria-hidden=false] article"),
+  ).toHaveCount(7);
   for (const slug of [
     "securebank",
     "skyroute",
@@ -256,8 +245,10 @@ test("Reduced motion and direct access", async ({ page }) => {
 test("Static HTML", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
-  await expect(page.locator(".plain a")).toHaveCount(8);
-  await expect(page.locator("article a")).toHaveCount(7);
+  await expect(page.locator("nav a")).toHaveCount(3);
+  await expect(
+    page.locator(".deckSet[aria-hidden=false] article a"),
+  ).toHaveCount(7);
   await expect(page.locator("#contact a").first()).toHaveAttribute(
     "href",
     /linkedin/,
@@ -277,8 +268,7 @@ test("No WebGL on a compact display", async ({ page }) => {
     });
   });
   await page.goto("/");
-  await page.locator("nav button").click();
-  await expect(page.locator("#items")).toBeVisible();
+  await expect(page.locator("nav")).toBeVisible();
   await expect(page.locator(".profileHero img")).toBeHidden();
   await expect(page.locator("canvas")).toHaveCount(0);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
@@ -303,6 +293,42 @@ test("Touch phone has a text hero and a stable book", async ({ browser }) => {
   const rect = await page.locator(".mock").boundingBox();
   expect(Math.abs(rect!.x + rect!.width / 2 - 195)).toBeLessThan(15);
   await page.waitForTimeout(1200);
+  expect(rect!.width).toBeGreaterThan(120);
+  await expect(page.locator(".mock")).toHaveCSS("transform", "none");
   await page.screenshot({ path: "checks/touch-book.jpg" });
+  const summary = page.locator("summary").first();
+  await summary.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 4; i++) {
+    await summary.tap();
+    await expect(summary).toHaveCSS("transform", "none");
+    await expect(page.locator("details p").first()).toBeVisible({
+      visible: i % 2 === 0,
+    });
+  }
+
   await page.close();
+});
+
+test("Presentation reel and keyboard preview", async ({ page }) => {
+  await page.goto("/#presentations");
+  const track = page.locator("#presentations .deckTrack").first();
+  await expect(page.locator("#presentations .deckTrack").last()).toHaveCSS(
+    "animation-direction",
+    "reverse",
+  );
+  await expect(track).toHaveCSS("animation-play-state", "running");
+  await page.getByRole("button", { name: "Pause presentations" }).click();
+  await expect(track).toHaveCSS("animation-play-state", "paused");
+  await page.locator("#presentations .deckSet button").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("dialog")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("dialog img")).toHaveAttribute(
+    "src",
+    "/slides/hubble-2.webp",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Play presentations" }).click();
+  await expect(track).toHaveCSS("animation-play-state", "running");
 });

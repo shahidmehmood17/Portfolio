@@ -4,24 +4,20 @@ import { useLayoutEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { Flip } from "gsap/Flip";
+
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 export default function Motion() {
   const path = usePathname();
   useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const lenis = new Lenis({ lerp: 0.145, anchors: true });
       const tick = (s: number) => lenis.raf(s * 1000);
       gsap.ticker.add(tick);
       lenis.on("scroll", ScrollTrigger.update);
-      gsap.to(".meter", {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: { scrub: true, start: 0, end: "max" },
-      });
+
       document.querySelectorAll<HTMLElement>(".lifeStep").forEach((step) => {
         const art = step.querySelector(".lifeArt");
         const copy = step.querySelector(".lifeText");
@@ -51,6 +47,94 @@ export default function Motion() {
             0.66,
           );
       });
+      if (document.querySelector(".designStory")) {
+        const story = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".designStory",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.45,
+          },
+        });
+        const tones = ["#e6edff", "#fff0db", "#dcf5ed", "#ffdfd7", "#e3ddff"];
+        const marks = document.querySelectorAll(".designSteps i");
+        if (document.querySelector(".playground")) {
+          story
+            .to(
+              ".playground h1 span:first-child",
+              { rotationX: 90, opacity: 0, duration: 0.35 },
+              1.18,
+            )
+            .from(
+              ".playground h1 span:last-child",
+              { rotationX: -90, opacity: 0, duration: 0.35 },
+              1.51,
+            );
+        }
+        gsap.set(marks, { opacity: 0.18 });
+        document.querySelectorAll(".designWord").forEach((word, i) => {
+          const at = i * 1.6,
+            letters = word.querySelectorAll("span"),
+            props = word.querySelectorAll("svg");
+          story
+            .to(
+              ".designFrame",
+              { backgroundColor: tones[i], duration: 0.5 },
+              at,
+            )
+            .to(marks[i], { opacity: 1, duration: 0.22 }, at)
+            .from(
+              letters,
+              {
+                yPercent: 75,
+                rotationX: -75,
+                rotation: i % 2 ? -12 : 12,
+                opacity: 0,
+                stagger: 0.22 / letters.length,
+                duration: 0.52,
+                ease: "back.out(1.35)",
+              },
+              at,
+            )
+            .from(
+              props,
+              {
+                scale: 0.05,
+                rotation: -115,
+                opacity: 0,
+                stagger: 0.08,
+                duration: 0.68,
+                ease: "back.out(1.55)",
+              },
+              at,
+            )
+            .to(
+              props,
+              {
+                rotation: (j: number) => (j ? 48 : -48),
+                yPercent: -12,
+                duration: 1,
+                ease: "sine.inOut",
+              },
+              at + 0.72,
+            );
+          if (i < marks.length - 1)
+            story
+              .to(
+                letters,
+                {
+                  yPercent: -70,
+                  rotationX: 60,
+                  opacity: 0,
+                  stagger: 0.02,
+                  duration: 0.34,
+                  ease: "power2.in",
+                },
+                at + 1.16,
+              )
+              .to(props, { scale: 0.3, opacity: 0, duration: 0.36 }, at + 1.24);
+        });
+      }
       let removeSwipe: (() => void) | undefined;
       if (document.querySelector(".intro")) {
         gsap
@@ -151,58 +235,60 @@ export default function Motion() {
           window.removeEventListener("scroll", rest);
         };
 
-        document
-          .querySelectorAll<HTMLElement>(".selected .workRow")
-          .forEach((row, i) => {
-            const end = () => Math.max(0, row.scrollWidth - row.clientWidth);
-            gsap.fromTo(
-              row,
-              { scrollLeft: i ? end : 0 },
-              {
-                scrollLeft: i ? 0 : end,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: ".selected .gallery",
-                  start: "top 28%",
-                  end: "bottom 22%",
-                  scrub: 0.55,
-                  invalidateOnRefresh: true,
-                },
-              },
-            );
-          });
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: ".cogito",
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 0.4,
-            },
-          })
-          .to(
-            ".cogito p",
-            { opacity: 0, scale: 0.85, yPercent: -45, duration: 0.42 },
-            0.18,
-          )
+        const translation = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".cogito",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.38,
+          },
+        });
+        translation
           .from(
-            ".cogito span",
+            ".cube",
             {
-              yPercent: 65,
-              scale: 0.63,
               opacity: 0,
-              rotationX: -55,
-              stagger: 0.46,
-              duration: 0.65,
+              yPercent: 54,
+              duration: 0.56,
+              stagger: 0.32,
               ease: "power3.out",
             },
-            0.55,
+            0.12,
           )
-          .to(".cogito blockquote", {
-            scale: 1.06,
-            duration: 0.48,
-            ease: "sine.inOut",
-          });
+          .from(
+            ".thoughtArt,.ideaArt",
+            {
+              scale: 0,
+              opacity: 0,
+              rotation: -60,
+              stagger: 0.2,
+              duration: 0.7,
+              ease: "back.out(1.5)",
+            },
+            0.22,
+          )
+          .to(
+            ".cube",
+            { rotationX: 90, stagger: 1, duration: 0.85, ease: "power3.inOut" },
+            1.92,
+          )
+          .to(
+            ".thoughtArt",
+            { rotation: 165, yPercent: 18, duration: 4.3, ease: "none" },
+            1,
+          )
+          .to(
+            ".ideaArt",
+            { rotation: 18, yPercent: -18, duration: 4.3, ease: "sine.inOut" },
+            1,
+          );
+        // Hide the edge-on faces between turns to prevent subpixel seams.
+        document.querySelectorAll(".cube").forEach((cube, i) => {
+          const turn = 1.92 + i;
+          translation
+            .fromTo(cube.children[1], { opacity: 0 }, { opacity: 1, duration: 0.1 }, turn + 0.14)
+            .to(cube.children[0], { opacity: 0, duration: 0.1 }, turn + 0.61);
+        });
         const quote = document.querySelector<HTMLElement>(".manifesto")!;
         const lines = quote.querySelectorAll(".verse");
         const words = new SplitText(lines, { type: "words", mask: "words" });
@@ -224,6 +310,36 @@ export default function Motion() {
             scrub: 0.38,
           },
         });
+        sequence
+          .from(
+            ".fearArt,.burstArt",
+            {
+              scale: 0,
+              rotation: -60,
+              opacity: 0,
+              stagger: 0.13,
+              duration: 0.6,
+              ease: "back.out(1.4)",
+            },
+            0.64,
+          )
+          .to(
+            ".fearArt path",
+            {
+              x: (i: number) => (i ? 48 : -48),
+              rotation: (i: number) => (i ? 32 : -32),
+              transformOrigin: "center",
+              opacity: 0,
+              duration: 0.67,
+              ease: "power2.in",
+            },
+            2.15,
+          )
+          .to(
+            ".burstArt",
+            { rotation: 155, scale: 1.16, duration: 2.45, ease: "sine.inOut" },
+            1.4,
+          );
         sequence
           .from(
             words.words,
@@ -347,6 +463,11 @@ export default function Motion() {
         });
       }
       document.querySelectorAll("[data-reveal]").forEach((el) => {
+        if (
+          el.closest("#book, #skills") &&
+          matchMedia("(max-width:700px), (pointer:coarse)").matches
+        )
+          return;
         const split = new SplitText(el, { type: "words", mask: "words" });
         gsap.from(split.words, {
           yPercent: 105,
@@ -356,17 +477,6 @@ export default function Motion() {
           scrollTrigger: { trigger: el, start: "top 92%", once: true },
         });
       });
-      const summaries = document.querySelectorAll("summary");
-      let flipFrame = 0;
-      function expand() {
-        const state = Flip.getState(summaries);
-        cancelAnimationFrame(flipFrame);
-        flipFrame = requestAnimationFrame(() => {
-          Flip.from(state, { duration: 0.32, ease: "power2.out" });
-          ScrollTrigger.refresh();
-        });
-      }
-      summaries.forEach((s) => s.addEventListener("click", expand));
       // Store a position relative to the gallery so a responsive reflow above it
       // does not drop visitors into the quote when returning from a project.
       const gallery = document.querySelector<HTMLElement>("#work");
@@ -408,8 +518,7 @@ export default function Motion() {
         cancelAnimationFrame(restoreFrame);
         removeSwipe?.();
         cancelAnimationFrame(frame);
-        cancelAnimationFrame(flipFrame);
-        summaries.forEach((s) => s.removeEventListener("click", expand));
+
         gsap.ticker.remove(tick);
         lenis.destroy();
       };

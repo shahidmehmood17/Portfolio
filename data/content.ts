@@ -6,18 +6,9 @@ export const person = {
   resume: "",
   education: "Computer Science Student",
   experience: "",
-  portrait: "/images/shahid-about.webp",
+  portrait: "/images/shahid-about.png",
 };
-export const sections = [
-  "Home",
-  "About",
-  "Work",
-  "Book",
-  "Skills",
-  "Contact",
-  "Projects",
-  "Journey",
-];
+
 export const book = {
   title: "Fictional Life",
   subtitle: "Through the Eye of an Overthinker",

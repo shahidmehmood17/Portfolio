@@ -33,7 +33,7 @@ export default function Vision() {
         </div>
         <div className="portrait">
           <Image
-            src={person.portrait}
+            src={person.portrait} unoptimized
             alt={person.name}
             fill
             sizes="(max-width:959px) 88vw,38vw"

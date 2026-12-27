@@ -39,7 +39,7 @@ export default function Stage({
     const el = host.current!,
       query = matchMedia(
         book
-          ? "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)"
+          ? "(min-width: 701px) and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)"
           : "(prefers-reduced-motion: no-preference)",
       );
     if (typeof WebGL2RenderingContext === "undefined") return;

@@ -3,6 +3,7 @@ import Motion from "@/motion/Motion";
 import { person, skills } from "@/data/content";
 
 import Book from "@/components/Book";
+import Showcase from "@/components/Showcase";
 import Work from "@/components/Work";
 import Image from "next/image";
 export default function Home() {
@@ -47,6 +48,7 @@ export default function Home() {
           {person.portrait ? (
             <Image
               src={person.portrait}
+              unoptimized
               alt={person.name}
               fill
               sizes="(max-width: 760px) 88vw, (max-width: 959px) 60vw, 38vw"
@@ -81,6 +83,29 @@ export default function Home() {
       </section>
       <section className="manifesto" aria-label="A personal motto">
         <div className="quoteStage">
+          <svg className="fearArt" aria-hidden="true" viewBox="0 0 120 120">
+            <g
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="8"
+              strokeLinecap="round"
+            >
+              <path d="M60 98C-45 44 37 -1 60 37L48 55L65 65L60 98Z" />
+              <path d="M60 98C165 44 83 -1 60 37L48 55L65 65L60 98Z" />
+            </g>
+          </svg>
+          <svg className="burstArt" aria-hidden="true" viewBox="0 0 120 120">
+            {Array.from({ length: 12 }, (_, i) => (
+              <path
+                key={i}
+                transform={"rotate(" + i * 30 + " 60 60)"}
+                d="M60 6V36"
+                stroke="currentColor"
+                strokeWidth="8"
+                strokeLinecap="round"
+              />
+            ))}
+          </svg>
           <blockquote className="firstQuote">
             <span className="verse">Always have</span>{" "}
             <span className="verse">the fear of being</span>{" "}
@@ -109,12 +134,53 @@ export default function Home() {
         </div>
       </section>
       <Work />
-      <section className="cogito" aria-label="Favorite quote">
+      <Showcase />
+      <section className="cogito" aria-label="Cogito Ergo Sum">
         <div>
-          <p>My favorite Quote</p>
+          <svg
+            aria-hidden
+            className="thoughtArt"
+            viewBox="0 0 160 160"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+          >
+            {[0, 60, 120].map((r) => (
+              <ellipse
+                key={r}
+                transform={"rotate(" + r + " 80 80)"}
+                cx="80"
+                cy="80"
+                rx="74"
+                ry="28"
+              />
+            ))}
+            <circle cx="80" cy="80" r="10" fill="currentColor" />
+            <circle cx="154" cy="80" r="6" fill="currentColor" />
+          </svg>
           <blockquote>
-            <span>Cogito</span> <span>Ergo</span> <span>Sum</span>
+            {[
+              ["Cogito", "I Think"],
+              ["Ergo", "Therefore"],
+              ["Sum", "I AM"],
+            ].map(([a, b]) => (
+              <div className="cube" key={a}>
+                <span>{a}</span>
+                <span>{b}</span>
+              </div>
+            ))}
           </blockquote>
+          <svg
+            aria-hidden
+            className="ideaArt"
+            viewBox="0 0 120 120"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="6"
+            strokeLinecap="round"
+          >
+            <path d="M46 84C46 72 31 68 31 50A29 29 0 1 1 89 50C89 68 74 72 74 84ZM48 97H72M54 109H66M60 84V60L50 50M60 60L70 50M10 50H17M103 50H110M60 3V9M22 13L29 20M98 13L91 20" />
+          </svg>
         </div>
       </section>
       <Book />
@@ -158,10 +224,6 @@ export default function Home() {
               >
                 {name} <Arrow />
               </a>
-            ) : name === "Résumé" ? (
-              <span className="muted" key={name}>
-                Résumé coming soon
-              </span>
             ) : null,
           )}
         </div>
