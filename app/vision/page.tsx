@@ -1,8 +1,14 @@
+import { pageMetadata } from "@/data/metadata";
+import Experience from "@/components/Experience";
 import Arrow from "@/components/Arrow";
 import Image from "next/image";
 import Motion from "@/motion/Motion";
 import { person } from "@/data/content";
-export const metadata = { title: "About" };
+export const metadata = pageMetadata(
+  "/vision",
+  "About Shahid Mehmood",
+  "Follow Shahid’s path into computer science, from school to work in finance, dispatch and email marketing. View certificates, résumé and contact details.",
+);
 export default function Vision() {
   return (
     <div className="vision">
@@ -14,13 +20,12 @@ export default function Vision() {
           </h1>
           <p className="lead">
             I’m Shahid, a computer science student, creative developer and
-            writer.
+            visual designer. I also write fiction.
           </p>
           <p>
-            I like giving people control over the pace of a story. In Villa
-            Horizon, you can stop in a room or walk back to the entrance. In
-            Matrix Solver, you can pause at the exact step where the numbers
-            stop making sense.
+            In Villa Horizon, I wanted visitors to pause in a room or walk back
+            through a doorway. That small choice says a lot about how I design.
+            I like to leave the pace of a story in the reader’s hands.
           </p>
           <p>
             Writing{" "}
@@ -33,7 +38,7 @@ export default function Vision() {
         </div>
         <div className="portrait">
           <Image
-            src={person.portrait} unoptimized
+            src={person.portrait}
             alt={person.name}
             fill
             sizes="(max-width:959px) 88vw,38vw"
@@ -46,7 +51,7 @@ export default function Vision() {
             "School",
             "One more",
             "question.",
-            "At school, I kept finding new things to wonder about. A change in the world around me would send me looking for a book. By the time I closed it, I usually had more questions than I started with. That was my favorite part.",
+            "At school, a change in the world around me would send me looking for a book. I usually closed it with more questions than I started with.",
             "school",
             "Shahid in his school uniform",
           ],
@@ -54,7 +59,7 @@ export default function Vision() {
             "College",
             "Finding my",
             "voice.",
-            "In college I started paying attention to the questions I kept coming back to. I liked hearing how other people saw a problem, then trying to explain it in my own words. I was beginning to recognize myself in the things I chose to do.",
+            "College helped me find my voice. I liked listening to how others approached a problem, then finding my own way to explain it.",
             "",
             "",
           ],
@@ -62,14 +67,17 @@ export default function Vision() {
             "Toward graduation",
             "An idea you",
             "can use.",
-            "Now I’m studying computer science. When I wondered how to compare the fastest flight with the cheapest one, I could build SkyRoute and try both. That’s the part of programming I love. Someone else can take a question I had and find their own answer.",
+            "As I work toward my computer science degree, I can turn those questions into tools. I built SkyRoute so someone comparing flights could see how much a shorter trip would cost.",
             "graduation",
             "Shahid in a graduation gown holding a diploma",
           ],
         ].map(([stage, line, accent, body, photo, alt], i) => (
           <section key={stage} className={"lifeStep " + (photo || "college")}>
-            <div className="lifeArt" aria-hidden="true">
-              <span>0{i + 1}</span>
+            <div
+              className="lifeArt"
+              aria-hidden="true"
+              data-index={"0" + (i + 1)}
+            >
               {photo && (
                 <Image
                   src={"/images/" + photo + ".png"}
@@ -93,6 +101,30 @@ export default function Vision() {
             </div>
           </section>
         ))}
+      </section>
+      <Experience />
+      <section className="pad socials">
+        <small>06 / Connect</small>
+        <h2>
+          Let’s connect<em>.</em>
+        </h2>
+        <div>
+          {[
+            ["Email", "mailto:" + person.email],
+            ["LinkedIn", person.linkedin],
+            ["GitHub", person.github],
+            ["WhatsApp", person.whatsapp],
+            ["Facebook", person.facebook],
+
+            ["Instagram", person.instagram],
+          ].map(([label, url]) =>
+            url ? (
+              <a key={label} href={url}>
+                {label} <Arrow />
+              </a>
+            ) : null,
+          )}
+        </div>
       </section>
       <div className="journeyEnd">
         <footer>

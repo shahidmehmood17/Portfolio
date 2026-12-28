@@ -11,7 +11,7 @@ const decks = [
   ["company", "Tech Company"],
   ["vr", "Virtual Reality"],
 ];
-const words = ["Feel", "Inspire", "Connect", "Move"];
+const words = ["feels.", "inspires.", "connects.", "moves."];
 function Prop({ kind }: { kind: number }) {
   return (
     <svg className="designProp" viewBox="-100 -100 200 200" aria-hidden="true">
@@ -56,19 +56,19 @@ function Prop({ kind }: { kind: number }) {
 }
 export function Design({ playground = false }: { playground?: boolean }) {
   const labels = playground
-    ? ["My Playground", "Build", "Design", "Create", "Animate"]
+    ? ["My Playground", "build.", "design.", "create.", "animate."]
     : words;
   return (
     <section
       className={playground ? "designStory playground" : "designStory"}
       id="design"
-      aria-label="Design"
+      aria-label={playground ? "My Playground" : "Design"}
     >
       <div className="designFrame">
         {playground ? (
-          <h1>
-            <span>Welcome To</span>
-            <span>Where We</span>
+          <h1 aria-label="Welcome to My Playground">
+            <span>Welcome to</span>
+            <span>Where I</span>
           </h1>
         ) : (
           <h2>Design that</h2>
@@ -77,7 +77,7 @@ export function Design({ playground = false }: { playground?: boolean }) {
           {labels.map((word, i) => (
             <div className="designWord" key={word}>
               <Prop kind={i % 4} />
-              <strong aria-label={word}>
+              <strong aria-hidden="true">
                 {Array.from(word).map((c, j) => (
                   <span aria-hidden="true" key={j}>
                     {c === " " ? "\u00a0" : c}
@@ -88,6 +88,13 @@ export function Design({ playground = false }: { playground?: boolean }) {
             </div>
           ))}
         </div>
+        <p className="sr-only">
+          {labels
+            .map((word, i) =>
+              playground ? (i ? "Where I " + word : "") : "Design that " + word,
+            )
+            .join(" ")}
+        </p>
         <div className="designSteps" aria-hidden="true">
           {labels.map((w) => (
             <i key={w} />
@@ -114,7 +121,7 @@ export default function Showcase({ work = false }: { work?: boolean }) {
       <section id="presentations" aria-label="Presentations">
         <div className="deckHead">
           <h2>
-            Presentations<em>.</em>
+            Presentation Design<em>.</em>
           </h2>
           <button
             type="button"
@@ -133,6 +140,8 @@ export default function Showcase({ work = false }: { work?: boolean }) {
                   {decks.slice(start, start + 4).map(([id, label], i) => (
                     <button
                       key={id}
+                      aria-haspopup="dialog"
+                      aria-label={"Preview " + label}
                       tabIndex={copy ? -1 : 0}
                       onClick={() => {
                         select(i + start);
@@ -142,13 +151,15 @@ export default function Showcase({ work = false }: { work?: boolean }) {
                       }}
                     >
                       <Image
-                        src={"/slides/" + id + "-1.webp"}
+                        src={"/slides/" + id + "-thumb.webp"}
                         width={1280}
                         height={720}
                         alt=""
                         unoptimized
                       />
-                      <span>{label}</span>
+                      <span>
+                        {label} <i aria-hidden>↗</i>
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -179,7 +190,8 @@ export default function Showcase({ work = false }: { work?: boolean }) {
           {open && (
             <Image
               src={"/slides/" + key + "-" + slide + ".webp"}
-              alt={title + " slide " + slide}
+              loading="eager"
+              alt={title + " slide " + slide + " of " + count}
               width={1280}
               height={720}
               unoptimized

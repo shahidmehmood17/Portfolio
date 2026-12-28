@@ -2,13 +2,10 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RoundedBox, useTexture } from "@react-three/drei";
 import { useRef, useEffect, useMemo } from "react";
 import * as THREE from "three";
-import Identity from "./Identity";
 
 type Props = {
   ratio: number;
-  book: boolean;
-  paused: boolean;
-  reveal: boolean;
+
   cover?: string;
   show: (v: boolean) => void;
 };
@@ -45,6 +42,7 @@ function Volume({ cover, ratio }: { cover?: string; ratio: number }) {
       </mesh>
       {[-0.27, 0.27].map((z) => (
         <RoundedBox
+          smoothness={2}
           key={z}
           args={[width, 4.65, 0.06]}
           radius={0.025}
@@ -54,6 +52,7 @@ function Volume({ cover, ratio }: { cover?: string; ratio: number }) {
         </RoundedBox>
       ))}
       <RoundedBox
+        smoothness={2}
         args={[0.16, 4.65, 0.6]}
         radius={0.065}
         position={[-width / 2 + 0.04, 0, 0]}
@@ -99,8 +98,8 @@ function Object3D({ ratio, cover, show }: Props) {
       frames.current === 1
         ? b
         : THREE.MathUtils.damp(a, b, 8, Math.min(delta, 0.05));
-    const rx = -0.09 + m.y * 0.39,
-      ry = -0.38 + m.x * 0.58;
+    const rx = -0.09 + m.y * 0.3,
+      ry = -0.38 + m.x * 0.43;
     g.rotation.set(lerp(g.rotation.x, rx), lerp(g.rotation.y, ry), -0.08);
     camera.position.z = 8.65 * Math.max(1, ratio);
     if (
@@ -134,10 +133,10 @@ export default function Scene(props: Props) {
     <Canvas
       frameloop="demand"
       camera={{ fov: 37, position: [0, 0, 14.1] }}
-      dpr={[1, 1.5]}
+      dpr={[1, 1.35]}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
     >
-      {props.book ? <Object3D {...props} /> : <Identity {...props} />}
+      <Object3D {...props} />
     </Canvas>
   );
 }

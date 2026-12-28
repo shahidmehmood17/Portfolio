@@ -1,13 +1,24 @@
+import { pageMetadata } from "@/data/metadata";
 import Arrow from "@/components/Arrow";
 import Motion from "@/motion/Motion";
 import Book from "@/components/Book";
 import { book } from "@/data/content";
-export const metadata = { title: book.title, description: book.synopsis };
+export const metadata = pageMetadata(
+  "/book",
+  book.title + " — " + book.subtitle,
+  "A novel in progress by Shahid Mehmood about memory, doubt and the conversations we replay. Read the synopsis and writing notes.",
+);
 export default function Page() {
   return (
     <>
       <Book full />
       <div className="chapter">
+        {book.excerpt && (
+          <section>
+            <h2>Excerpt</h2>
+            <blockquote>{book.excerpt}</blockquote>
+          </section>
+        )}
         <small>Writing notes</small>
         <h2>Inside the manuscript</h2>
         <p>

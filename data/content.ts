@@ -1,12 +1,15 @@
 export const person = {
   name: "Shahid Mehmood",
   linkedin: "https://www.linkedin.com/in/shahid-mehmood-profile/",
-  email: "",
+  email: "shahidmehmood2386@gmail.com",
+  whatsapp: "https://wa.me/923558090880",
+  facebook: "https://www.facebook.com/shahid.mehmood.895886/",
+  instagram: "https://www.instagram.com/its_the_shadowz/",
   github: "https://github.com/shahidmehmood17",
-  resume: "",
+  resume: "/shahid-mehmood-resume.pdf",
   education: "Computer Science Student",
   experience: "",
-  portrait: "/images/shahid-about.png",
+  portrait: "/images/shahid-portrait.webp",
 };
 
 export const book = {
@@ -14,49 +17,30 @@ export const book = {
   subtitle: "Through the Eye of an Overthinker",
   tagline: "Some truths are not meant to be lived.",
   status: "Currently writing",
+  excerpt: "",
   synopsis:
     "What happens when a moment ends, but the mind keeps rewriting it? Fictional Life follows the distance between what people do and what they imagine they might have done. Drawing on everyday experiences, the story explores how memory, doubt and self-reflection shape the way we understand one another.",
 };
 export const skills = [
   [
-    "Programming",
-    "Studying",
-    "Breaking a problem into smaller decisions and testing the logic behind each one.",
+    "Software and frontend development",
+    "I build browser tools with HTML, CSS and JavaScript, and study algorithms in C++. Matrix Solver shows each calculation so students can check their work.",
   ],
   [
-    "Software development",
-    "Learning",
-    "How to structure a growing application so the next change is easier to make.",
+    "Creative development and animation",
+    "I connect scrolling and pointer input to camera movement, image sequences and typography, as in Golden Porsche and Villa Horizon.",
   ],
   [
-    "Frontend development",
-    "Creative practice",
-    "Building responsive experiences that feel comfortable on a phone and a wide screen.",
+    "UI/UX and visual design",
+    "I use type, contrast and spacing to help people compare options, from flight itineraries to account balances.",
   ],
   [
-    "Creative coding",
-    "Exploring",
-    "Turning equations into shapes that respond to movement.",
+    "Presentation design",
+    "I plan a visual sequence around one idea per slide, from the Hubble telescope to inheritance in programming.",
   ],
   [
-    "UI/UX design",
-    "Exploring",
-    "Following the steps between a person’s question and the answer on the screen.",
-  ],
-  [
-    "Motion design",
-    "Exploring",
-    "Using timing to show how one state leads into the next.",
-  ],
-  [
-    "Visual design",
-    "Creative practice",
-    "Working with type, scale and contrast to guide the eye.",
-  ],
-  [
-    "Development tools",
-    "Learning",
-    "Exploring ways to track changes, debug interactions and test layouts.",
+    "Writing and creative storytelling",
+    "I write fiction about memory and perception. In Fictional Life, I explore how two people can leave the same conversation with different stories.",
   ],
 ];
 export type Project = {
@@ -72,6 +56,7 @@ export type Project = {
   stack?: string;
   status?: string;
   lessons?: string;
+  contribution?: string;
   screens?: { src: string; alt: string }[];
   cover?: string;
   overview?: string;
@@ -85,9 +70,11 @@ export const projects: Project[] = [
     category: "3D web development",
     status: "Web project",
     summary: "A scroll-driven study of the Porsche 911 GT3 RS.",
-    problem: "3D Golden Porsche Web Artifact",
+    problem: "How can a visitor study the car from more than one angle?",
+    contribution:
+      "I built the scroll-driven sequence and timed the feature labels to the changing camera angle.",
     overview:
-      "Developed a dynamic, scroll-driven landing page showcasing a Porsche 911 GT3 RS through in-browser 3D rendering. The project demonstrates advanced frontend techniques and interactive design principles.",
+      "A 4K film of the Porsche 911 GT3 RS plays at the visitor’s pace. Scrolling moves the camera around the car, and a glass navigation bar links the film to the specifications.",
     stack: "HTML, CSS, JavaScript, Canvas and WebP",
     repos: [
       ["Frame sequence", "Porsche-GT3-RS-3D-Framing"],
@@ -104,36 +91,40 @@ export const projects: Project[] = [
       },
     ],
     approach:
-      "The opening shot looks down over the hood. As you scroll, JavaScript draws successive WebP frames on a canvas, moving the camera around the car.",
+      "I mapped scroll position to a sequence of numbered WebP frames and drew each frame on a canvas. The page loads the first 60 frames by default, then fetches the rest in the background.",
     challenge:
       "A fixed image shows the silhouette but leaves the viewer at one angle.",
     solution:
-      "Scrolling controls the 3D presentation. Visitors can slow down to study a detail or move on to the specifications.",
+      "Visitors can scroll back to inspect a detail. At the end of the sequence, the final frame holds while the title appears, giving the eye a moment to settle before the specifications.",
     question: "Which angle best reveals the shape of the car?",
   },
   {
     slug: "matrix-solver",
     name: "Matrix Solver",
+    contribution:
+      "I built the matrix input and the step-by-step display, including presets for systems with no solution or infinitely many solutions.",
     repos: [["Source code", "Matrix-solver"]],
     live: "https://shahidmehmood17.github.io/Matrix-solver/",
     stack: "HTML, CSS and JavaScript",
     overview:
-      "Six methods let students explore the same matrix. They can find its rank, reduce it to echelon form or follow the row operations needed to compute an inverse.",
+      "Students can follow six methods step by step. They can reduce a matrix to echelon or reduced echelon form, find its rank or inverse, or solve a system using Gaussian or Gauss–Jordan elimination.",
     category: "Static web app",
     status: "Web project",
     summary: "Step-by-step row reduction with exact fractions.",
     problem: "What happened between the original matrix and the answer?",
     approach:
-      "Start with a preset or enter a matrix cell by cell. Empty cells count as zero.",
+      "I designed a resizable grid that accepts integers, decimals and fractions. Blank cells count as zero. On a phone, dedicated keys make it easier to enter negative values and fractions, then move to the next cell.",
     challenge:
       "Rounded decimals can make a row operation difficult to check by hand.",
     solution:
-      "Keep fractions exact and show each step. The examples include systems with no solution and infinitely many solutions.",
+      "The solver keeps fractions exact and displays every row operation. A consistency check compares the ranks of the coefficient and augmented matrices to distinguish one solution, infinitely many solutions and no solution.",
     question: "Can a student follow each operation using pencil and paper?",
   },
   {
     slug: "villa-horizon",
     name: "Villa Horizon",
+    contribution:
+      "I built a walkthrough that ties the camera position to scrolling in either direction.",
     repos: [
       ["Tour implementation", "Villa-Artifact"],
       ["Project overview", "Villa-Website"],
@@ -155,6 +146,11 @@ export const projects: Project[] = [
   {
     slug: "skyroute",
     name: "SKYROUTE",
+    stack: "C++, directed graphs, breadth-first search and binary search trees",
+    contribution:
+      "I built a route comparison that shows the trade-offs between fare, duration and the number of flights.",
+    overview:
+      "SkyRoute compares itineraries across a sample network of 26 flights and 10 airports.",
     category: "Travel software",
     cover: "/images/skyroute-search.webp",
     status: "Route optimizer",
@@ -181,6 +177,8 @@ export const projects: Project[] = [
   {
     slug: "securebank",
     name: "SecureBank",
+    overview:
+      "An interface demo for reviewing account activity and moving from an overall balance to individual statements.",
     category: "Banking dashboard",
     status: "Interface demo",
     summary: "Account balances and transaction tools in one dashboard.",

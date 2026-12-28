@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/data/metadata";
 import Motion from "@/motion/Motion";
 import { projects } from "@/data/content";
 import { notFound } from "next/navigation";
@@ -9,7 +10,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const p = projects.find((p) => p.slug === slug);
-  return { title: p?.name, description: p?.summary };
+  if (!p) notFound();
+  return pageMetadata(
+    "/work/" + slug,
+    p.name + " — " + p.category,
+    p.summary + " " + p.question,
+  );
 }
 export default async function Case({ params }: Props) {
   const { slug } = await params,
@@ -48,14 +54,15 @@ export default async function Case({ params }: Props) {
             sizes="85vw"
           />
         )}
-        <small>Overview</small>
+        <small>Project overview</small>
         <h2 data-reveal>{p.problem}</h2>
-        {p.overview && <p>{p.overview}</p>}
+        <p>{p.overview ?? p.summary}</p>
         {[
-          [p.status ? "Approach" : "Proposed approach", p.approach],
-          ["Challenge", p.challenge],
-          [p.status ? "Solution" : "Proposed solution", p.solution],
-          ...(p.stack ? [["Technology stack", p.stack]] : []),
+          ["Problem and objective", p.challenge],
+          ...(p.contribution ? [["My contribution", p.contribution]] : []),
+          [p.status ? "Development process" : "Proposed approach", p.approach],
+          [p.status ? "Outcome" : "Proposed solution", p.solution],
+          ...(p.stack ? [["Technologies used", p.stack]] : []),
           p.lessons
             ? ["Lessons learned", p.lessons]
             : ["Question to test", p.question],

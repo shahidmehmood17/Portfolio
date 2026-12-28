@@ -1,3 +1,5 @@
+import { pageMetadata } from "@/data/metadata";
+import Headline from "@/components/Headline";
 import Arrow from "@/components/Arrow";
 import Motion from "@/motion/Motion";
 import { person, skills } from "@/data/content";
@@ -6,37 +8,47 @@ import Book from "@/components/Book";
 import Showcase from "@/components/Showcase";
 import Work from "@/components/Work";
 import Image from "next/image";
+export const metadata = pageMetadata(
+  "/",
+  "Shahid Mehmood — Creative Developer & Visual Designer",
+  "Explore Shahid Mehmood’s interactive websites, visual presentations and fiction, from a scroll-controlled villa tour to Fictional Life.",
+);
 export default function Home() {
   return (
     <>
       <section id="home">
         <div className="profileHero">
           <div className="profileLayers">
-            <Image
-              src="/images/shahid-blue.webp"
-              alt={person.name}
-              fetchPriority="high"
-              unoptimized
-              width={1122}
-              height={1402}
-              draggable={false}
-            />
+            <picture>
+              <source
+                media="(max-width:700px), (max-width:950px) and (max-height:500px)"
+                srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+              />
+              <Image
+                src="/images/shahid-blue.webp"
+                loading="eager"
+                alt={person.name}
+                fetchPriority="high"
+                unoptimized
+                width={1122}
+                height={1402}
+                draggable={false}
+              />
+            </picture>
             <span className="temple" aria-hidden="true" />
           </div>
         </div>
         <div className="intro">
-          <h1>
-            <span>Beyond</span> <span>The</span>{" "}
-            <span>
-              Ordinary<em>.</em>
-            </span>
-          </h1>
+          <Headline />
           <div className="byline">
             <strong>
               {person.name}
               <em>.</em>
             </strong>
-            <p>Creative Developer. Computer Science Student. Storyteller.</p>
+            <p>Creative Developer &amp; Visual Designer.</p>
+            <a className="action primary" href="/projects">
+              Explore My Work <Arrow />
+            </a>
           </div>
         </div>
         <a className="explore micro" href="#about">
@@ -48,7 +60,6 @@ export default function Home() {
           {person.portrait ? (
             <Image
               src={person.portrait}
-              unoptimized
               alt={person.name}
               fill
               sizes="(max-width: 760px) 88vw, (max-width: 959px) 60vw, 38vw"
@@ -65,14 +76,14 @@ export default function Home() {
             Hi, I’m Shahid<em>.</em>
           </h2>
           <p className="lead">
-            I&apos;m pursuing computer science, turning hands-on work in service
-            and marketing into technical impact.
+            I study computer science and design interactive websites. I like
+            giving people control over what happens next.
           </p>
           <p>
-            My career began in customer service, where I built strong
-            communication and client-handling skills. After a year managing
-            social media, campaigns, and digital strategy, I&apos;m now focused
-            on programming, systems, and emerging technologies.
+            Customer service taught me to listen for the question behind a
+            request. A year in digital marketing taught me how to hold someone’s
+            attention. I bring both lessons to my work, whether I’m explaining a
+            calculation or guiding someone through a virtual house.
           </p>
           <div className="rule">{person.education}</div>
           {person.experience}
@@ -81,61 +92,21 @@ export default function Home() {
           </a>
         </div>
       </section>
-      <section className="manifesto" aria-label="A personal motto">
+      <section className="manifesto" aria-label="Design philosophy">
         <div className="quoteStage">
-          <svg className="fearArt" aria-hidden="true" viewBox="0 0 120 120">
-            <g
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="8"
-              strokeLinecap="round"
-            >
-              <path d="M60 98C-45 44 37 -1 60 37L48 55L65 65L60 98Z" />
-              <path d="M60 98C165 44 83 -1 60 37L48 55L65 65L60 98Z" />
-            </g>
-          </svg>
-          <svg className="burstArt" aria-hidden="true" viewBox="0 0 120 120">
-            {Array.from({ length: 12 }, (_, i) => (
-              <path
-                key={i}
-                transform={"rotate(" + i * 30 + " 60 60)"}
-                d="M60 6V36"
-                stroke="currentColor"
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-            ))}
-          </svg>
-          <blockquote className="firstQuote">
-            <span className="verse">Always have</span>{" "}
-            <span className="verse">the fear of being</span>{" "}
-            <em className="punch">
-              <span>normal.</span>
-              <svg viewBox="0 0 680 214" aria-hidden="true">
-                <path
-                  pathLength="1"
-                  d="M541 30C425 1 170 12 53 87C-96 187 228 226 486 175C704 132 761 8 456 21C344 25 260 44 209 59"
-                />
-              </svg>
-            </em>
+          <blockquote>
+            <span>I built</span>{" "}
+            <span>what I wish</span>{" "}
+            <span>existed.</span>
           </blockquote>
-          <blockquote className="legend">
-            <span>Breaking The</span>{" "}
-            <em>
-              FEAR
-              <svg viewBox="0 0 640 48" aria-hidden="true">
-                <path pathLength="1" d="M8 37 Q250 -3 630 11 Q492 12 357 34" />
-              </svg>
-            </em>
-          </blockquote>
-          <div className="quoteTrack" aria-hidden="true">
-            <b />
-          </div>
         </div>
       </section>
       <Work />
       <Showcase />
-      <section className="cogito" aria-label="Cogito Ergo Sum">
+      <section
+        className="cogito"
+        aria-label="A reflection before Fictional Life"
+      >
         <div>
           <svg
             aria-hidden
@@ -159,12 +130,15 @@ export default function Home() {
             <circle cx="154" cy="80" r="6" fill="currentColor" />
           </svg>
           <blockquote>
+            <p className="sr-only">
+              <span lang="la">Cogito, ergo sum.</span> I think, therefore I am.
+            </p>
             {[
-              ["Cogito", "I Think"],
-              ["Ergo", "Therefore"],
-              ["Sum", "I AM"],
+              ["Cogito,", "I think,"],
+              ["ergo", "therefore"],
+              ["sum.", "I am."],
             ].map(([a, b]) => (
-              <div className="cube" key={a}>
+              <div className="cube" aria-hidden="true" key={a}>
                 <span>{a}</span>
                 <span>{b}</span>
               </div>
@@ -189,12 +163,9 @@ export default function Home() {
         <h2 data-reveal>
           What I practice<em>.</em>
         </h2>
-        {skills.map(([s, level, detail]) => (
+        {skills.map(([s, detail]) => (
           <details key={s}>
-            <summary>
-              {s}
-              <span>{level}</span>
-            </summary>
+            <summary>{s}</summary>
             <p>{detail}</p>
           </details>
         ))}
@@ -210,25 +181,25 @@ export default function Home() {
         </h2>
         <div className="flex flex-wrap gap-4 items-center">
           {[
+            ["Email", "mailto:" + person.email],
             ["LinkedIn", person.linkedin],
-            ["Email", person.email ? "mailto:" + person.email : ""],
             ["GitHub", person.github],
-            ["Résumé", person.resume],
+            ["WhatsApp", person.whatsapp],
+            ["Facebook", person.facebook],
+            ["Instagram", person.instagram],
           ].map(([name, url]) =>
             url ? (
-              <a
-                key={name}
-                className="action glass magnet"
-                href={url}
-                download={name === "Résumé"}
-              >
+              <a key={name} className="action glass magnet" href={url}>
                 {name} <Arrow />
               </a>
             ) : null,
           )}
         </div>
         <footer>
-          © {person.name}
+          <span>
+            © {new Date().getFullYear()} {person.name}. All rights reserved.
+          </span>
+          <a href={"mailto:" + person.email}>{person.email}</a>
           <a href="#home">Back to top ↑</a>
         </footer>
       </section>

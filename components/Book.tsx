@@ -12,7 +12,7 @@ export default async function Book({ full = false }: { full?: boolean }) {
   const ratio = meta ? meta.width / meta.height : 2 / 3;
   return (
     <section id="book" className="pair pad">
-      <Stage book cover={cover} ratio={ratio} />
+      <Stage cover={cover} ratio={ratio} />
       <div>
         <small>
           {full ? "Manuscript" : "03 / Book"} · {book.status}
@@ -21,7 +21,7 @@ export default async function Book({ full = false }: { full?: boolean }) {
         <h3>{book.subtitle}</h3>
         <p>By {person.name}</p>
         <blockquote>{book.tagline}</blockquote>
-        <small>Preliminary synopsis</small>
+        <small>Synopsis</small>
         <p>{book.synopsis}</p>
         <a className="action glass magnet" href={full ? "/#book" : "/book"}>
           {full ? "Back to portfolio" : "Explore the book"} <Arrow />

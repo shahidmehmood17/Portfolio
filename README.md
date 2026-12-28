@@ -11,10 +11,9 @@ Visit [the local site](http://127.0.0.1:3000). All server scripts bind to loopba
 
 ## Editing
 
-- Edit data/content.ts for the biography fields, skills, links, manuscript synopsis and projects. Edit the introduction in app/page.tsx and writing notes in app/book/page.tsx. These are editable first-person drafts based on the supplied brief. LinkedIn required sign-in, so no profile history was imported. Confirm the draft skill groupings before publishing.
-- Enter a plain email address, GitHub URL and résumé path such as /resume.pdf. Copy the PDF to public/resume.pdf. Empty fields keep links hidden and show a résumé notice. The current About portrait is /images/shahid.webp. Change person.portrait to replace it.
-- Drop the original WebP into public/images/books/fictional-life.webp and rebuild. The server reads the dimensions and uses the file as supplied. A blank binding appears in its absence.
-- Each Project accepts stack, status, lessons, github, live and screens (objects with src and alt). Use local paths starting with /images/. Concept briefs describe possible approaches only. Replace them with verified outcomes. The home gallery and /projects share the project list. Each slug needs a matching WebP under public/images.
+- Edit data/content.ts for the biography, links, skills, book details and projects. The book excerpt is optional. Only add text from an approved manuscript. Book cover and static alternative share public/images/books/fictional-life.webp.
+- The About page offers public/shahid-mehmood-resume.pdf for download. Check the existing PDF’s contact details and job history before release. Certificates and presentation previews use local WebP files. Keep original documents outside public.
+- Home uses all seven entries. Work shows the first four as featured and the remaining demo and concept briefs in Creative Lab. Keep this order when updating data or adjust both selectors together. Optional fields include stack, contribution, repos, live, overview and screens. Check claims against the underlying project.
 - Set SITE_URL to the full production origin before building. The Vercel production domain is used when available. Without either variable the sitemap uses the local origin. Use the standard Next.js preset on Vercel. No deployment has been performed.
 
 See [architecture](docs/architecture.md), [assets](docs/assets.md) and [performance](docs/performance.md).

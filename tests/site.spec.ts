@@ -115,33 +115,35 @@ for (const [width, height] of [
     await page.waitForTimeout(1100);
     await expect(page.locator(".portrait img")).toHaveAttribute(
       "src",
-      /shahid-about\.png/,
+      /shahid-portrait\.webp/,
     );
     await page.screenshot({ path: "checks/about" + width + ".jpg" });
     const quote = page.locator(".manifesto");
-    await quote.evaluate((el) =>
-      window.scrollTo(
-        0,
-        el.getBoundingClientRect().top + window.scrollY + innerHeight * 1.24,
-      ),
-    );
-    await expect(quote.locator(".punch path")).toHaveCSS(
-      "stroke-dashoffset",
-      "0px",
-    );
-    await page.screenshot({ path: "checks/motto" + width + ".jpg" });
-    await quote.evaluate((el) =>
-      window.scrollTo(
-        0,
-        el.getBoundingClientRect().top + scrollY + innerHeight * 2.88,
-      ),
-    );
-    await expect(quote.locator(".legend")).toBeVisible();
-    await expect(quote.locator(".legend path")).toHaveCSS(
-      "stroke-dashoffset",
-      "0px",
-    );
+    const phrases = quote.locator("blockquote span");
+    await expect(phrases).toHaveText(["I built", "what I wish", "existed."]);
+    async function scrollQuote(fraction: number) {
+      await quote.evaluate((el, progress) => {
+        const box = el.getBoundingClientRect();
+        scrollTo(0, scrollY + box.top + progress * (box.height - innerHeight));
+      }, fraction);
+    }
+    await scrollQuote(0.04);
+    await expect(phrases.first()).toHaveCSS("opacity", "1");
+    await expect(phrases.last()).toHaveCSS("opacity", "0");
+    await scrollQuote(0.32);
+    await expect
+      .poll(() =>
+        phrases.nth(1).evaluate((el) => Number(getComputedStyle(el).opacity)),
+      )
+      .toBeGreaterThan(0.95);
+    await expect(phrases.last()).toHaveCSS("opacity", "0");
+    await scrollQuote(0.92);
+    await expect(phrases.last()).toHaveCSS("opacity", "1");
+    await expect(phrases.last()).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: "checks/finale" + width + ".jpg" });
+    await scrollQuote(0.04);
+    await expect(phrases.last()).toHaveCSS("opacity", "0");
+    await expect(phrases.first()).toHaveCSS("opacity", "1");
     await page.locator("#work").evaluate((el) => el.scrollIntoView());
     await page.mouse.move(5, 5);
     await page.waitForTimeout(700);
@@ -187,11 +189,14 @@ for (const [width, height] of [
       .evaluate((el) =>
         window.scrollTo(
           0,
-          el.getBoundingClientRect().top + scrollY + innerHeight * 3.85,
+          el.getBoundingClientRect().top +
+            scrollY +
+            (el.getBoundingClientRect().height - innerHeight) * 0.97,
         ),
       );
     await expect(page.locator(".cogito span").last()).toHaveCSS("opacity", "1");
     await page.screenshot({ path: "checks/cogito" + width + ".jpg" });
+    await expect(page.locator(".cube").last()).toBeInViewport();
     await page.locator("summary").first().click();
     await expect(page.locator("details p").first()).toBeVisible();
     await page.locator("#book").scrollIntoViewIfNeeded();
@@ -211,6 +216,10 @@ test("Reduced motion and direct access", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".temple")).toBeHidden();
+  await expect(page.locator(".quoteStage span").last()).toHaveCSS(
+    "opacity",
+    "1",
+  );
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(page.locator(".mock img")).toHaveAttribute(
     "src",
@@ -227,7 +236,8 @@ test("Reduced motion and direct access", async ({ page }) => {
   await page.goto("/projects");
   await expect(
     page.locator(".archive .deckSet[aria-hidden=false] article"),
-  ).toHaveCount(7);
+  ).toHaveCount(4);
+  await expect(page.locator(".lab a")).toHaveCount(3);
   for (const slug of [
     "securebank",
     "skyroute",
@@ -251,7 +261,7 @@ test("Static HTML", async ({ browser }) => {
   ).toHaveCount(7);
   await expect(page.locator("#contact a").first()).toHaveAttribute(
     "href",
-    /linkedin/,
+    /mailto:/,
   );
 });
 
@@ -331,4 +341,72 @@ test("Presentation reel and keyboard preview", async ({ page }) => {
   await expect(page.locator("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Play presentations" }).click();
   await expect(track).toHaveCSS("animation-play-state", "running");
+});
+
+test("Typing resets on refresh and greetings update the globe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const title = page.locator(".typeTitle");
+  await expect(title).toContainText("Beyond");
+  await expect(title).toContainText("Legendary", { timeout: 16000 });
+  const right = await title
+    .locator("em")
+    .evaluate((el) => el.getBoundingClientRect().right);
+  expect(right).toBeLessThan(390);
+  await page.screenshot({ path: "checks/typing.jpg" });
+  await page.reload();
+  await expect(title).toContainText("Beyond");
+  await expect(page.locator("#contact footer a").first()).toHaveAttribute(
+    "href",
+    "mailto:shahidmehmood2386@gmail.com",
+  );
+  await page.goto("/projects");
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.waitForTimeout(650);
+    await page
+      .locator(".helloLab")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: "checks/globe" + width + ".jpg" });
+    const input = page.getByLabel("Greeting", { exact: true });
+    await input.fill("Hello Shahid!");
+    await input.press("Enter");
+    await expect(page.locator(".planet output")).toHaveText("Hello Shahid!");
+    await expect(
+      page
+        .locator(".editor")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).resolves.toBe(true);
+    await page.getByRole("button", { name: /Reset/ }).click();
+    await expect(input).toHaveValue("Hello World");
+  }
+  await page.goto("/vision");
+  await expect(page.locator(".socials a").first()).toHaveAttribute(
+    "href",
+    "mailto:shahidmehmood2386@gmail.com",
+  );
+});
+
+test("Résumé, credentials and primary actions", async ({ page }) => {
+  await page.goto("/");
+  const cta = page.getByRole("link", { name: "Explore My Work" });
+  await expect(cta).toHaveAttribute("href", "/projects");
+  await page.goto("/vision");
+  const resume = page.getByRole("link", { name: /Download résumé/ });
+  await expect(resume).toHaveAttribute("download", "");
+  const response = await page.request.get(
+    (await resume.getAttribute("href")) ?? "",
+  );
+  expect(response.headers()["content-type"]).toContain("application/pdf");
+  await expect(page.locator(".credentials a")).toHaveCount(6);
+  await expect(page.locator(".credentials a").first()).toHaveAccessibleName(
+    /Gemini Certified Student.*Google for Education/,
+  );
+  await expect(page.locator(".socials a").last()).toHaveAttribute(
+    "href",
+    "https://www.instagram.com/its_the_shadowz/",
+  );
 });
