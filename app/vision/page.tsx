@@ -1,3 +1,4 @@
+import ContactForm from "@/components/ContactForm";
 import { pageMetadata } from "@/data/metadata";
 import Experience from "@/components/Experience";
 import Arrow from "@/components/Arrow";
@@ -37,12 +38,7 @@ export default function Vision() {
           </p>
         </div>
         <div className="portrait">
-          <Image
-            src={person.portrait}
-            alt={person.name}
-            fill
-            sizes="(max-width:959px) 88vw,38vw"
-          />
+          <Image src={person.portrait} alt={person.name} fill unoptimized />
         </div>
       </section>
       <section className="journey" aria-label="My journey">
@@ -104,27 +100,30 @@ export default function Vision() {
       </section>
       <Experience />
       <section className="pad socials">
-        <small>06 / Connect</small>
-        <h2>
-          Let’s connect<em>.</em>
-        </h2>
-        <div>
-          {[
-            ["Email", "mailto:" + person.email],
-            ["LinkedIn", person.linkedin],
-            ["GitHub", person.github],
-            ["WhatsApp", person.whatsapp],
-            ["Facebook", person.facebook],
+        <aside>
+          <small>06 / Connect</small>
+          <h2>
+            Let’s connect<em>.</em>
+          </h2>
+          <div>
+            {[
+              ["Email", "mailto:" + person.email],
+              ["LinkedIn", person.linkedin],
+              ["GitHub", person.github],
+              ["WhatsApp", person.whatsapp],
+              ["Facebook", person.facebook],
 
-            ["Instagram", person.instagram],
-          ].map(([label, url]) =>
-            url ? (
-              <a key={label} href={url}>
-                {label} <Arrow />
-              </a>
-            ) : null,
-          )}
-        </div>
+              ["Instagram", person.instagram],
+            ].map(([label, url]) =>
+              url ? (
+                <a key={label} href={url}>
+                  {label} <Arrow />
+                </a>
+              ) : null,
+            )}
+          </div>
+        </aside>
+        <ContactForm email={person.email} />
       </section>
       <div className="journeyEnd">
         <footer>

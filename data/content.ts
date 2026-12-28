@@ -9,7 +9,7 @@ export const person = {
   resume: "/shahid-mehmood-resume.pdf",
   education: "Computer Science Student",
   experience: "",
-  portrait: "/images/shahid-portrait.webp",
+  portrait: "/images/shahid-about.png",
 };
 
 export const book = {
@@ -19,7 +19,7 @@ export const book = {
   status: "Currently writing",
   excerpt: "",
   synopsis:
-    "What happens when a moment ends, but the mind keeps rewriting it? Fictional Life follows the distance between what people do and what they imagine they might have done. Drawing on everyday experiences, the story explores how memory, doubt and self-reflection shape the way we understand one another.",
+    "I can have a five-minute conversation and spend the whole night thinking about what I should have said. In my head, I change one word and the whole story goes somewhere else. I started writing Fictional Life because I wanted to know why those moments I never lived can feel as real as the ones I did.",
 };
 export const skills = [
   [

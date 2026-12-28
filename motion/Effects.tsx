@@ -329,8 +329,43 @@ export default function Effects() {
             scrub: 0.24,
           },
         });
+
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: "#about .lead",
+              start: "top 88%",
+              once: true,
+            },
+          })
+          .from("#about .lead span", {
+            opacity: 0,
+            duration: 0.32,
+            stagger: 0.055,
+          })
+          .from("#about .lead + p span", {
+            opacity: 0,
+            duration: 0.28,
+            stagger: 0.026,
+          });
+        for (const stage of [quote, document.querySelector(".quality")!]) {
+          gsap.fromTo(
+            stage.querySelectorAll(".sideArt"),
+            { rotation: -15, yPercent: 15 },
+            {
+              rotation: 12,
+              yPercent: -12,
+              ease: "none",
+              scrollTrigger: {
+                trigger: stage,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.4,
+              },
+            },
+          );
+        }
         gsap.from(".portrait", {
-          scale: 0.97,
           opacity: 0.3,
           scrollTrigger: {
             trigger: "#about",

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { person } from "@/data/content";
 const pages = [
@@ -9,6 +10,32 @@ const pages = [
 ];
 export default function Navigation() {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function outside(e: Event) {
+      if (
+        e.target instanceof Element &&
+        !e.target.closest("#mainNav, .menuToggle")
+      )
+        setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open]);
   const current =
     path === "/vision"
       ? 2
@@ -26,7 +53,19 @@ export default function Navigation() {
         </svg>
         {person.name}
       </Link>
-      <nav className="capsule" aria-label="Main">
+      <button
+        ref={button}
+        className="menuToggle glass"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="mainNav"
+        onClick={() => setOpen(!open)}
+      >
+        <span />
+        <span />
+        <span />
+      </button>
+      <nav id="mainNav" className="capsule" aria-label="Main">
         <i
           aria-hidden
           style={{ transform: "translateX(" + current * 100 + "%)" }}
@@ -34,6 +73,7 @@ export default function Navigation() {
         {pages.map(([name, url], i) => (
           <Link
             key={name}
+            onClick={() => setOpen(false)}
             href={url}
             aria-current={i === current ? "page" : undefined}
           >

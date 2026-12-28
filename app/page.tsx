@@ -1,3 +1,4 @@
+import Certificates, { Props } from "@/components/Certificates";
 import { pageMetadata } from "@/data/metadata";
 import Headline from "@/components/Headline";
 import Arrow from "@/components/Arrow";
@@ -13,6 +14,9 @@ export const metadata = pageMetadata(
   "Shahid Mehmood — Creative Developer & Visual Designer",
   "Explore Shahid Mehmood’s interactive websites, visual presentations and fiction, from a scroll-controlled villa tour to Fictional Life.",
 );
+function Words({ children }: { children: string }) {
+  return children.split(" ").map((word, i) => <span key={i}>{word} </span>);
+}
 export default function Home() {
   return (
     <>
@@ -58,12 +62,7 @@ export default function Home() {
       <section id="about" className="pair pad">
         <div className="portrait">
           {person.portrait ? (
-            <Image
-              src={person.portrait}
-              alt={person.name}
-              fill
-              sizes="(max-width: 760px) 88vw, (max-width: 959px) 60vw, 38vw"
-            />
+            <Image src={person.portrait} alt={person.name} fill unoptimized />
           ) : (
             <div aria-label="Portrait placeholder" role="img">
               SM
@@ -76,28 +75,32 @@ export default function Home() {
             Hi, I’m Shahid<em>.</em>
           </h2>
           <p className="lead">
-            I study computer science and design interactive websites. I like
-            giving people control over what happens next.
+            <Words>
+              A student of computer science and passionated about Modern
+              Technology and Developing Tools of New.
+            </Words>
           </p>
           <p>
-            Customer service taught me to listen for the question behind a
-            request. A year in digital marketing taught me how to hold someone’s
-            attention. I bring both lessons to my work, whether I’m explaining a
-            calculation or guiding someone through a virtual house.
+            <Words>
+              Customer service taught me to listen for the question behind a
+              request. A year in digital marketing taught me how to hold
+              someone’s attention. I bring both lessons to my work, whether I’m
+              explaining a calculation or guiding someone through a virtual
+              house.
+            </Words>
           </p>
           <div className="rule">{person.education}</div>
           {person.experience}
-          <a className="action glass" href="/vision">
+          <a className="action glass journeyLink" href="/vision">
             My journey <Arrow />
           </a>
         </div>
       </section>
       <section className="manifesto" aria-label="Design philosophy">
         <div className="quoteStage">
+          <Props />
           <blockquote>
-            <span>I built</span>{" "}
-            <span>what I wish</span>{" "}
-            <span>existed.</span>
+            <span>I built</span> <span>what I wish</span> <span>existed.</span>
           </blockquote>
         </div>
       </section>
@@ -158,8 +161,9 @@ export default function Home() {
         </div>
       </section>
       <Book />
+      <Certificates />
       <section id="skills" className="pad">
-        <small>04 / Skills</small>
+        <small>05 / Skills</small>
         <h2 data-reveal>
           What I practice<em>.</em>
         </h2>
@@ -171,7 +175,7 @@ export default function Home() {
         ))}
       </section>
       <section id="contact" className="pad">
-        <small>05 / Contact</small>
+        <small>06 / Contact</small>
         <h2 data-reveal>
           Let’s build
           <br />

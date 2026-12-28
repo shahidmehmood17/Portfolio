@@ -115,7 +115,7 @@ for (const [width, height] of [
     await page.waitForTimeout(1100);
     await expect(page.locator(".portrait img")).toHaveAttribute(
       "src",
-      /shahid-portrait\.webp/,
+      /shahid-about\.png/,
     );
     await page.screenshot({ path: "checks/about" + width + ".jpg" });
     const quote = page.locator(".manifesto");
@@ -278,7 +278,12 @@ test("No WebGL on a compact display", async ({ page }) => {
     });
   });
   await page.goto("/");
+  const menu = page.getByRole("button", { name: "Open menu" });
+  await menu.click();
   await expect(page.locator("nav")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(page.locator("nav")).toBeHidden();
   await expect(page.locator(".profileHero img")).toBeHidden();
   await expect(page.locator("canvas")).toHaveCount(0);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
@@ -408,5 +413,65 @@ test("Résumé, credentials and primary actions", async ({ page }) => {
   await expect(page.locator(".socials a").last()).toHaveAttribute(
     "href",
     "https://www.instagram.com/its_the_shadowz/",
+  );
+});
+
+test("Full portrait, certificate rows and contact draft", async ({ page }) => {
+  await page.goto("/");
+  const portrait = page.locator("#about .portrait img");
+  await portrait.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(1254);
+  await expect(page.locator("#about .lead + p span").last()).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const intro = page.locator("#about");
+    await intro.evaluate((el) => el.scrollIntoView());
+    const lead = await intro.locator(".lead").boundingBox();
+    const button = await intro.locator(".journeyLink").boundingBox();
+    expect(button!.y).toBeGreaterThan(lead!.y + lead!.height);
+    await page
+      .locator(".quality")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(550);
+    await page.screenshot({ path: "checks/quality" + width + ".jpg" });
+    const tape = page.locator(".certificateTape");
+    await tape.evaluate((el) => el.scrollIntoView());
+    await expect(tape.locator(".deckWindow:visible")).toHaveCount(
+      width === 390 ? 2 : 1,
+    );
+    await expect(tape.getByRole("link")).toHaveCount(6);
+    await tape.getByLabel("Pause certificates").click();
+    await expect(tape.locator(".deckTrack").first()).toHaveCSS(
+      "animation-play-state",
+      "paused",
+    );
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "checks/certificates" + width + ".jpg" });
+    await tape.getByLabel("Play certificates").click();
+  }
+  await page.getByLabel("Open menu").click();
+  await page.locator("nav").getByText("About").click();
+  await expect(page.locator(".portrait img")).toHaveAttribute(
+    "src",
+    "/images/shahid-about.png",
+  );
+  const form = page.locator(".contactForm");
+  await form.scrollIntoViewIfNeeded();
+  await expect(form).toHaveJSProperty("tagName", "FORM");
+  await page.screenshot({ path: "checks/connect390.jpg" });
+  await form.getByLabel("Name").fill("Sam");
+  await form.getByLabel("Description").fill("Design & development");
+  await form.getByLabel("Email").fill("invalid");
+  expect(await form.evaluate((el: HTMLFormElement) => el.checkValidity())).toBe(
+    false,
+  );
+  await form.getByLabel("Email").fill("sam@example.com");
+  expect(await form.evaluate((el: HTMLFormElement) => el.checkValidity())).toBe(
+    true,
   );
 });
