@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     // Reproduce writing-extension attributes before React attaches.
@@ -281,6 +282,11 @@ test("No WebGL on a compact display", async ({ page }) => {
   const menu = page.getByRole("button", { name: "Open menu" });
   await menu.click();
   await expect(page.locator("nav")).toBeVisible();
+  await expect(page.locator("nav")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".menuToggle span").nth(1)).toHaveCSS(
+    "opacity",
+    "0",
+  );
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(page.locator("nav")).toBeHidden();
@@ -406,6 +412,12 @@ test("Résumé, credentials and primary actions", async ({ page }) => {
     (await resume.getAttribute("href")) ?? "",
   );
   expect(response.headers()["content-type"]).toContain("application/pdf");
+  const download = page.waitForEvent("download");
+  await resume.click();
+  const downloaded = await readFile(await (await download).path());
+  expect(
+    downloaded.equals(await readFile("public/shahid-mehmood-resume.pdf")),
+  ).toBe(true);
   await expect(page.locator(".credentials a")).toHaveCount(6);
   await expect(page.locator(".credentials a").first()).toHaveAccessibleName(
     /Gemini Certified Student.*Google for Education/,
@@ -432,7 +444,9 @@ test("Full portrait, certificate rows and contact draft", async ({ page }) => {
     const intro = page.locator("#about");
     await intro.evaluate((el) => el.scrollIntoView());
     const lead = await intro.locator(".lead").boundingBox();
-    const button = await intro.locator(".journeyLink").boundingBox();
+    const journey = intro.getByRole("link", { name: /My journey/ });
+    await expect(journey).toHaveCSS("position", "static");
+    const button = await journey.boundingBox();
     expect(button!.y).toBeGreaterThan(lead!.y + lead!.height);
     await page
       .locator(".quality")

@@ -270,18 +270,8 @@ h2,
   margin: 30px 0 42px;
 }
 #about {
-  --about-space: clamp(96px, 8vw, 156px);
-  padding-block: var(--about-space);
+  padding-block: clamp(96px, 8vw, 156px);
   background: var(--soft);
-}
-/* Use the existing end spacing for sticky travel, keeping the copy clear. */
-#about .portrait + div::after {
-  content: "";
-  display: block;
-  height: var(--about-space);
-}
-#about .portrait + div {
-  margin-bottom: calc(-1 * var(--about-space));
 }
 .lead,
 .chapter h2 {
@@ -2489,7 +2479,6 @@ body:has(dialog[open]) .deckTrack {
   display: none;
 }
 .menuToggle,
-.journeyLink,
 .contactForm {
   background: linear-gradient(135deg, #fffffff2, #edf4ffad 70%, #ffffffce);
   backdrop-filter: blur(22px) saturate(175%);
@@ -2525,9 +2514,13 @@ body:has(dialog[open]) .deckTrack {
     transform: translateY(-6px) rotate(-45deg);
   }
   .menuToggle[aria-expanded="false"] + nav.capsule {
-    display: none;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
   }
   nav.capsule {
+    transform-origin: calc(100% - 24px) top;
     left: auto;
     right: var(--pad);
     top: calc(76px + env(safe-area-inset-top));
@@ -2543,12 +2536,18 @@ body:has(dialog[open]) .deckTrack {
   .capsule a[aria-current] {
     background: var(--accent);
   }
-}
-.journeyLink {
-  position: sticky;
-  top: 62svh;
-  color: var(--accent);
-  z-index: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    .menuToggle span {
+      transition: transform 240ms var(--ease), opacity 150ms;
+    }
+    nav.capsule {
+      transition: transform 280ms var(--ease), opacity 180ms, visibility 0s;
+    }
+    .menuToggle[aria-expanded="false"] + nav.capsule {
+      transition-duration: 180ms, 150ms, 0s;
+      transition-delay: 0s, 0s, 180ms;
+    }
+  }
 }
 .quoteStage,
 .quality {

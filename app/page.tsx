@@ -91,7 +91,7 @@ export default function Home() {
           </p>
           <div className="rule">{person.education}</div>
           {person.experience}
-          <a className="action glass journeyLink" href="/vision">
+          <a className="action glass" href="/vision">
             My journey <Arrow />
           </a>
         </div>
