@@ -10,7 +10,7 @@ export default function Motion() {
     const preference = matchMedia("(prefers-reduced-motion: no-preference)");
     const desktop = matchMedia("(min-width:701px)");
     const about = document.querySelector("#about");
-    // Phones have a text-only hero. Load scroll effects as the intro approaches.
+    // The phone portrait is static. Defer scroll effects until the intro approaches.
     let reached = false;
     function sync() {
       setEnabled(

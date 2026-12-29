@@ -147,114 +147,138 @@ export default function Effects() {
               .to(props, { scale: 0.3, opacity: 0, duration: 0.36 }, at + 1.24);
         });
       }
-      let removeSwipe: (() => void) | undefined;
+      const heroMotion = gsap.matchMedia();
       if (document.querySelector(".intro")) {
-        if (document.querySelector<HTMLElement>(".profileHero")?.offsetWidth) {
-          gsap
-            .timeline({
+        heroMotion.add(
+          "(min-width:701px) and (min-height:501px), (min-width:951px)",
+          () => {
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: "#home",
+                  start: "top top",
+                  end: "bottom 45%",
+                  scrub: 0.35,
+                },
+              })
+              .to(".profileLayers", {
+                "--scroll-reveal": 0.56,
+                duration: 0.4,
+                ease: "sine.inOut",
+              })
+              .to(".profileLayers", {
+                "--scroll-reveal": 0,
+                duration: 0.6,
+                ease: "sine.inOut",
+              });
+            gsap.from(".intro h1 span", {
+              yPercent: 25,
+              stagger: 0.04,
+              duration: 0.46,
+              ease: "power3.out",
+            });
+            gsap.to(".intro", {
+              yPercent: 0,
+              opacity: 0,
               scrollTrigger: {
                 trigger: "#home",
                 start: "top top",
-                end: "bottom 45%",
-                scrub: 0.35,
+                end: "bottom 46%",
+                scrub: true,
               },
-            })
-            .to(".profileLayers", {
-              "--scroll-reveal": 0.56,
-              duration: 0.4,
-              ease: "sine.inOut",
-            })
-            .to(".profileLayers", {
-              "--scroll-reveal": 0,
-              duration: 0.6,
-              ease: "sine.inOut",
             });
-          gsap.from(".intro h1 span", {
-            yPercent: 25,
-            stagger: 0.04,
-            duration: 0.46,
-            ease: "power3.out",
-          });
-          gsap.to(".intro", {
-            yPercent: 0,
-            opacity: 0,
-            scrollTrigger: {
-              trigger: "#home",
-              start: "top top",
-              end: "bottom 46%",
-              scrub: true,
-            },
-          });
 
-          const profile = document.querySelector<HTMLElement>(".profileHero")!;
-          const photo = profile.querySelector<HTMLElement>(".profileLayers")!;
-          const followX = gsap.quickTo(photo, "x", {
-            duration: 0.48,
-            ease: "power3.out",
-          });
-          const followY = gsap.quickTo(photo, "y", {
-            duration: 0.48,
-            ease: "power3.out",
-          });
-          const reveal = gsap.quickTo(photo, "--hover-reveal", {
-            duration: 0.2,
-            ease: "sine.out",
-          });
-          const maskX = gsap.quickTo(photo, "--mx", {
-            duration: 0.14,
-            ease: "power2.out",
-          });
-          const maskY = gsap.quickTo(photo, "--my", {
-            duration: 0.14,
-            ease: "power2.out",
-          });
-          let active = false,
-            idle = 0;
-          function rest() {
-            clearTimeout(idle);
-            if (!active) return;
-            active = false;
-            reveal.tween.duration(1.65);
-            reveal(0);
-            followX(0);
-            followY(0);
-          }
-          function swipe(e: PointerEvent) {
-            const box = profile.getBoundingClientRect(),
-              x = (e.clientX - box.left) / box.width,
-              y = (e.clientY - box.top) / box.height;
-            if (((x - 0.49) / 0.29) ** 2 + ((y - 0.35) / 0.25) ** 2 > 1) {
-              rest();
-              return;
+            const profile =
+              document.querySelector<HTMLElement>(".profileHero")!;
+            const photo = profile.querySelector<HTMLElement>(".profileLayers")!;
+            const followX = gsap.quickTo(photo, "x", {
+              duration: 0.48,
+              ease: "power3.out",
+            });
+            const followY = gsap.quickTo(photo, "y", {
+              duration: 0.48,
+              ease: "power3.out",
+            });
+            const reveal = gsap.quickTo(photo, "--hover-reveal", {
+              duration: 0.2,
+              ease: "sine.out",
+            });
+            const maskX = gsap.quickTo(photo, "--mx", {
+              duration: 0.14,
+              ease: "power2.out",
+            });
+            const maskY = gsap.quickTo(photo, "--my", {
+              duration: 0.14,
+              ease: "power2.out",
+            });
+            let active = false,
+              idle = 0;
+            function rest() {
+              clearTimeout(idle);
+              if (!active) return;
+              active = false;
+              reveal.tween.duration(1.65);
+              reveal(0);
+              followX(0);
+              followY(0);
             }
-            maskX(x * 100);
-            maskY(y * 100);
-            if (!active) {
-              reveal.tween.duration(0.2);
-              reveal(0.88);
-              active = true;
+            function swipe(e: PointerEvent) {
+              const box = profile.getBoundingClientRect(),
+                x = (e.clientX - box.left) / box.width,
+                y = (e.clientY - box.top) / box.height;
+              if (((x - 0.49) / 0.29) ** 2 + ((y - 0.35) / 0.25) ** 2 > 1) {
+                rest();
+                return;
+              }
+              maskX(x * 100);
+              maskY(y * 100);
+              if (!active) {
+                reveal.tween.duration(0.2);
+                reveal(0.88);
+                active = true;
+              }
+              clearTimeout(idle);
+              idle = window.setTimeout(rest, 1050);
+              followX((x - 0.5) * 24);
+              followY((y - 0.31) * 18);
             }
-            clearTimeout(idle);
-            idle = window.setTimeout(rest, 1050);
-            followX((x - 0.5) * 24);
-            followY((y - 0.31) * 18);
-          }
-          profile.addEventListener("pointermove", swipe);
-          profile.addEventListener("pointerdown", swipe);
-          profile.addEventListener("pointerleave", rest);
-          profile.addEventListener("pointercancel", rest);
-          window.addEventListener("blur", rest);
-          window.addEventListener("scroll", rest, { passive: true });
-          removeSwipe = () => {
-            clearTimeout(idle);
-            profile.removeEventListener("pointermove", swipe);
-            profile.removeEventListener("pointerdown", swipe);
-            profile.removeEventListener("pointerleave", rest);
-            profile.removeEventListener("pointercancel", rest);
-            window.removeEventListener("blur", rest);
-            window.removeEventListener("scroll", rest);
-          };
-        }
+            profile.addEventListener("pointermove", swipe);
+            profile.addEventListener("pointerdown", swipe);
+            profile.addEventListener("pointerleave", rest);
+            profile.addEventListener("pointercancel", rest);
+            window.addEventListener("blur", rest);
+            window.addEventListener("scroll", rest, { passive: true });
+            return () => {
+              clearTimeout(idle);
+              profile.removeEventListener("pointermove", swipe);
+              profile.removeEventListener("pointerdown", swipe);
+              profile.removeEventListener("pointerleave", rest);
+              profile.removeEventListener("pointercancel", rest);
+              window.removeEventListener("blur", rest);
+              window.removeEventListener("scroll", rest);
+            };
+          },
+        );
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: ".quality",
+              start: "top 46%",
+              end: "bottom 54%",
+              scrub: 0.26,
+            },
+          })
+          .from(".quality strong", {
+            opacity: 0,
+            yPercent: 22,
+            duration: 0.36,
+            ease: "power2.out",
+          })
+          .to(
+            ".quality strong",
+            { opacity: 0, yPercent: -14, duration: 0.3, ease: "sine.inOut" },
+            0.7,
+          );
         const translation = gsap.timeline({
           scrollTrigger: {
             trigger: ".cogito",
@@ -431,7 +455,7 @@ export default function Effects() {
         gallery?.removeEventListener("click", remember);
         window.removeEventListener("pageshow", restore);
         cancelAnimationFrame(restoreFrame);
-        removeSwipe?.();
+        heroMotion.revert();
         cancelAnimationFrame(frame);
 
         gsap.ticker.remove(tick);

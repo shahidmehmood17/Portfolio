@@ -39,11 +39,9 @@ for (const [width, height] of [
     });
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    if (width <= 700) await expect(page.locator(".profileHero")).toBeHidden();
-    else
-      await expect(page.locator(".profileHero img")).toBeVisible({
-        timeout: 45000,
-      });
+    await expect(page.locator(".profileHero img")).toBeVisible({
+      timeout: 45000,
+    });
     await page.waitForTimeout(950);
     console.log(
       width,
@@ -290,19 +288,32 @@ test("No WebGL on a compact display", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(page.locator("nav")).toBeHidden();
-  await expect(page.locator(".profileHero img")).toBeHidden();
+  await expect(page.locator(".profileHero img")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
 });
 
-test("Touch phone has a text hero and a stable book", async ({ browser }) => {
+test("Touch phone has a static hero portrait and a stable book", async ({
+  browser,
+}) => {
   const page = await browser.newPage({
     hasTouch: true,
     isMobile: true,
     viewport: { width: 390, height: 844 },
   });
   await page.goto("/");
-  await expect(page.locator(".profileHero")).toBeHidden();
+  const photo = page.locator(".profileHero img");
+  await expect(photo).toBeInViewport();
+  await photo.evaluate((img: HTMLImageElement) => img.decode());
+  const start = await photo.boundingBox();
+  expect(start!.width).toBeGreaterThan(275);
+  await page.touchscreen.tap(240, 520);
+  await page.evaluate(() => scrollTo(0, 120));
+  await page.waitForTimeout(600);
+  await expect(page.locator(".temple")).toBeHidden();
+  await expect(page.locator(".profileLayers")).toHaveCSS("transform", "none");
+  expect((await photo.boundingBox())!.x).toBe(start!.x);
+  await page.evaluate(() => scrollTo(0, 0));
   await expect(page.locator(".byline")).toBeInViewport();
   await page.locator("#book").scrollIntoViewIfNeeded();
   await expect(page.locator(".mock img")).toBeVisible();

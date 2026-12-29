@@ -23,22 +23,16 @@ export default function Home() {
       <section id="home">
         <div className="profileHero">
           <div className="profileLayers">
-            <picture>
-              <source
-                media="(max-width:700px), (max-width:950px) and (max-height:500px)"
-                srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-              />
-              <Image
-                src="/images/shahid-blue.webp"
-                loading="eager"
-                alt={person.name}
-                fetchPriority="high"
-                unoptimized
-                width={1122}
-                height={1402}
-                draggable={false}
-              />
-            </picture>
+            <Image
+              src="/images/shahid-blue.webp"
+              loading="eager"
+              alt={person.name}
+              fetchPriority="high"
+              unoptimized
+              width={1122}
+              height={1402}
+              draggable={false}
+            />
             <span className="temple" aria-hidden="true" />
           </div>
         </div>
